@@ -66,7 +66,7 @@ enum ClauseAnalyzer {
         var claimed = Set<Int>()
         for amount in amounts { claimed.formUnion(amount.tokenStartIndex..<amount.tokenEndIndex) }
         for date in dates { claimed.formUnion(date.tokenStartIndex..<date.tokenEndIndex) }
-        for index in tokens.indices where tokens[index].type != .word && tokens[index].type != .number {
+        for index in tokens.indices where tokens[index].type == .newline {
             claimed.insert(index)
         }
         // `và`/`với` làm ranh giới giữa hai khoản thì bỏ; nằm trong một khoản (`mua rau và thịt`) thì giữ.
@@ -121,7 +121,7 @@ enum ClauseAnalyzer {
                 note: note(of: clause, raw: raw))
         }
 
-        let contentTokens = clause.content.map { clause.tokens[$0] }
+        let contentTokens = clause.content.map { clause.tokens[$0] }.filter { $0.type == .word || $0.type == .number }
         let category = dictionary.bestMatch(in: contentTokens)
         let isIncome = category.map { CategoryDictionary.isIncome($0.key) } ?? false
         return ClauseDetails(
@@ -161,7 +161,8 @@ enum ClauseAnalyzer {
     }
 
     /// Ghi chú: các đoạn token liền nhau còn lại, cắt nguyên văn từ `raw` (giữ chữ hoa và cách viết
-    /// như `4g`), nối bằng một dấu cách. Không còn gì thì `nil` (câu chỉ có số tiền).
+    /// như `4g`), nối bằng một dấu cách. Cắt bỏ dấu câu ở hai đầu mỗi đoạn, nhưng giữ dấu câu
+    /// nằm giữa đoạn (ví dụ `15/10/2027 mua vé`). Không còn gì thì `nil` (câu chỉ có số tiền).
     private static func note(of clause: Clause, raw: String) -> ParsedField<String>? {
         var runs: [[Int]] = []
         for index in clause.content {
@@ -172,7 +173,17 @@ enum ClauseAnalyzer {
             }
         }
         let pieces = runs.compactMap { run -> String? in
-            guard let first = run.first, let last = run.last else { return nil }
+            var startIndex = 0
+            while startIndex < run.count, clause.tokens[run[startIndex]].type == .punctuation {
+                startIndex += 1
+            }
+            var endIndex = run.count - 1
+            while endIndex >= startIndex, clause.tokens[run[endIndex]].type == .punctuation {
+                endIndex -= 1
+            }
+            guard startIndex <= endIndex else { return nil }
+            let first = run[startIndex]
+            let last = run[endIndex]
             let start = raw.index(raw.startIndex, offsetBy: clause.tokens[first].startIndex)
             let end = raw.index(raw.startIndex, offsetBy: clause.tokens[last].endIndex)
             return String(raw[start..<end])
