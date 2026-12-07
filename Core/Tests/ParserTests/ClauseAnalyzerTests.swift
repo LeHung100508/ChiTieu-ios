@@ -160,6 +160,13 @@ struct ClauseAnalyzerTests {
             wallet: nil,
             note: "hết"
         ),
+        OutOfSampleCase(
+            input: "15/10/2027 mua vé 200k",
+            type: .expense,
+            category: CategoryDictionary.expenseFallback,
+            wallet: nil,
+            note: "15/10/2027 mua vé"
+        ),
     ]
 
     @Test("Câu ngoài bộ mẫu: giữ chữ hoa, 'và'/'với' trong một khoản", arguments: outOfSampleCases)
