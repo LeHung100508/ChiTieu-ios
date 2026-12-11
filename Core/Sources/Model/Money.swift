@@ -19,6 +19,8 @@ public struct Money: Sendable, Hashable, Codable, Comparable, CustomStringConver
         "\(amount)"
     }
 
+    public static let zero = Money(0)
+
     // Triển khai Comparable: so sánh theo giá trị amount
     public static func < (lhs: Money, rhs: Money) -> Bool {
         lhs.amount < rhs.amount
@@ -32,6 +34,10 @@ public struct Money: Sendable, Hashable, Codable, Comparable, CustomStringConver
     // Phép trừ hai số tiền
     public static func - (lhs: Money, rhs: Money) -> Money {
         Money(lhs.amount - rhs.amount)
+    }
+
+    public static prefix func - (value: Money) -> Money {
+        Money(-value.amount)
     }
 }
 
@@ -50,5 +56,11 @@ extension Money {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(amount)
+    }
+}
+
+extension Sequence where Element == Money {
+    public func sum() -> Money {
+        self.reduce(.zero, +)
     }
 }
