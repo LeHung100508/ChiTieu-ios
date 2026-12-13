@@ -5,25 +5,34 @@
 //  Created by Le Hung on 14/11/26.
 //
 
+import Data
 import Model
 import Parser
+import SwiftData
 import SwiftUI
 import os
 
-private let logger = Logger(subsystem: "hung.lct.chitieu", category: "App")
+private let logger = Logger(subsystem: AppIdentifiers.bundleIdentifier, category: "App")
 
 @main
 struct ChiTieuApp: App {
     private let parserConfiguration: ParserConfiguration?
+    private let modelContainer: ModelContainer
 
     init() {
         self.parserConfiguration = Self.loadParserConfiguration()
+        do {
+            self.modelContainer = try PersistenceContainer.makeSharedContainer()
+        } catch {
+            logger.fault("Không thể khởi tạo ModelContainer: \(error.localizedDescription, privacy: .public)")
+            fatalError("Không thể khởi tạo ModelContainer: \(error)")
+        }
     }
 
     var body: some Scene {
         WindowGroup {
             ContentView(parserConfiguration: parserConfiguration)
-        }
+        }.modelContainer(modelContainer)
     }
 
     private static func loadParserConfiguration() -> ParserConfiguration? {
@@ -32,7 +41,7 @@ struct ChiTieuApp: App {
             return nil
         }
         do {
-            let data = try Data(contentsOf: url)
+            let data = try Foundation.Data(contentsOf: url)
             let dictionary = try CategoryDictionary(data: data)
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = TimeZone(identifier: "Asia/Ho_Chi_Minh") ?? .current
