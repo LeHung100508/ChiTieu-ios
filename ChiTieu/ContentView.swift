@@ -83,3 +83,11 @@ struct ContentView: View {
 #Preview {
     ContentView()
 }
+
+#Preview("Tiếng Việt") {
+    ContentView().environment(\.locale, Locale(identifier: "vi"))
+}
+
+#Preview("Tiếng Anh") {
+    ContentView().environment(\.locale, Locale(identifier: "en"))
+}

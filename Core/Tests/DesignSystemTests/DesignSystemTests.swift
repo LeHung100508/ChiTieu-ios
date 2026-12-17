@@ -97,3 +97,76 @@ import Testing
     let overRatio = BudgetProgressCard.calculateRatio(spent: 1_200_000, budget: 1_000_000)
     #expect(BudgetProgressCard.determineProgressColor(ratio: overRatio) == AppColor.statusDanger)
 }
+
+@MainActor
+@Test func testAmountTextAccessibilityLocalization() {
+    let viLocale = Locale(identifier: "vi_VN")
+    let enLocale = Locale(identifier: "en_US")
+
+    #expect(
+        String(localized: AmountText.accessibilityDescription(for: -45_000, locale: viLocale))
+            == "Âm 45.000 đồng"
+    )
+    #expect(
+        String(localized: AmountText.accessibilityDescription(for: -45_000, locale: enLocale))
+            == "Minus 45,000 dong"
+    )
+    #expect(
+        String(localized: AmountText.accessibilityDescription(for: 45_000, locale: viLocale))
+            == "45.000 đồng"
+    )
+    #expect(
+        String(localized: AmountText.accessibilityDescription(for: 45_000, locale: enLocale))
+            == "45,000 dong"
+    )
+    #expect(
+        String(localized: AmountText.accessibilityDescription(for: 0, locale: viLocale))
+            == "0 đồng"
+    )
+    #expect(
+        String(localized: AmountText.accessibilityDescription(for: 0, locale: enLocale))
+            == "0 dong"
+    )
+}
+
+@MainActor
+@Test func testBudgetProgressCardLocalization() {
+    let viLocale = Locale(identifier: "vi_VN")
+    let enLocale = Locale(identifier: "en_US")
+
+    let limitVi = String(localized: BudgetProgressCard.limitLabel(for: 4_000_000, locale: viLocale))
+    #expect(limitVi.hasPrefix("trên "))
+    #expect(limitVi.contains("4.000.000"))
+
+    let limitEn = String(localized: BudgetProgressCard.limitLabel(for: 4_000_000, locale: enLocale))
+    #expect(limitEn.hasPrefix("of "))
+    #expect(limitEn.contains("4,000,000"))
+
+    let a11yVi = String(
+        localized: BudgetProgressCard.accessibilityDescription(
+            title: "Ăn uống",
+            spentAmount: 1_500_000,
+            budgetAmount: 4_000_000,
+            locale: viLocale
+        )
+    )
+    #expect(a11yVi.hasPrefix("Ăn uống: đã chi "))
+    #expect(a11yVi.contains("1.500.000"))
+    #expect(a11yVi.contains("trên hạn mức"))
+    #expect(a11yVi.contains("4.000.000"))
+    #expect(a11yVi.hasSuffix("đạt 38 phần trăm"))
+
+    let a11yEn = String(
+        localized: BudgetProgressCard.accessibilityDescription(
+            title: "Food",
+            spentAmount: 1_500_000,
+            budgetAmount: 4_000_000,
+            locale: enLocale
+        )
+    )
+    #expect(a11yEn.hasPrefix("Food: spent "))
+    #expect(a11yEn.contains("1,500,000"))
+    #expect(a11yEn.contains(" of "))
+    #expect(a11yEn.contains("4,000,000"))
+    #expect(a11yEn.hasSuffix("budget, 38 percent"))
+}
