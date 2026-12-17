@@ -22,7 +22,9 @@ struct ChiTieuApp: App {
     init() {
         self.parserConfiguration = Self.loadParserConfiguration()
         do {
-            self.modelContainer = try PersistenceContainer.makeSharedContainer()
+            let container = try PersistenceContainer.makeSharedContainer()
+            self.modelContainer = container
+            Self.seedDefaultCategoriesIfNeeded(in: container)
         } catch {
             logger.fault("Không thể khởi tạo ModelContainer: \(error.localizedDescription, privacy: .public)")
             fatalError("Không thể khởi tạo ModelContainer: \(error)")
@@ -33,6 +35,16 @@ struct ChiTieuApp: App {
         WindowGroup {
             ContentView(parserConfiguration: parserConfiguration)
         }.modelContainer(modelContainer)
+    }
+
+    private static func seedDefaultCategoriesIfNeeded(in container: ModelContainer) {
+        let context = ModelContext(container)
+        let flag = UserDefaultsCategorySeedFlag()
+        do {
+            try CategorySeeder.seedIfNeeded(in: context, flag: flag)
+        } catch {
+            logger.error("Không thể nạp danh mục mặc định: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     private static func loadParserConfiguration() -> ParserConfiguration? {
