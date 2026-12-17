@@ -50,14 +50,11 @@ public struct AmountText: View {
         }
         return AppColor.textPrimary
     }
-    /// Nhãn đọc rõ nghĩa cho VoiceOver (ví dụ: "Âm 45.000 đồng" thay vì đọc ký tự dấu trừ).
-    private var accessibilityDescription: String {
-        return if amount < 0 {
-            "Âm \(amount.magnitude) đồng"
-        } else {
-            "\(amount) đồng"
-        }
+
+    private var accessibilityDescription: LocalizedStringResource {
+        Self.accessibilityDescription(for: amount, locale: locale)
     }
+
     public var body: some View {
         Text(formattedText)
             .amountStyle(style.font)
@@ -85,4 +82,46 @@ public struct AmountText: View {
     .padding()
     .background(AppColor.backgroundGrouped)
     .preferredColorScheme(.dark)
+}
+
+#Preview("Tiếng Việt") {
+    VStack(spacing: AppSpacing.medium) {
+        AmountText(-1_000_000, style: .hero)
+        AmountText(1_000_000, style: .primary, color: AppColor.brandPrimary)
+        AmountText(0, style: .row)
+    }
+    .padding()
+    .environment(\.locale, Locale(identifier: "vi"))
+}
+
+#Preview("Tiếng Anh") {
+    VStack(spacing: AppSpacing.medium) {
+        AmountText(-1_000_000, style: .hero)
+        AmountText(1_000_000, style: .primary, color: AppColor.brandPrimary)
+        AmountText(0, style: .row)
+    }
+    .padding()
+    .environment(\.locale, Locale(identifier: "en"))
+}
+
+extension AmountText {
+    static func accessibilityDescription(
+        for amount: Int64,
+        locale: Locale
+    ) -> LocalizedStringResource {
+        let formattedMagnitude = amount.magnitude.formatted(.number.locale(locale))
+        return if amount < 0 {
+            LocalizedStringResource(
+                "Âm \(formattedMagnitude) đồng",
+                locale: locale,
+                bundle: .atURL(Bundle.module.bundleURL)
+            )
+        } else {
+            LocalizedStringResource(
+                "\(formattedMagnitude) đồng",
+                locale: locale,
+                bundle: .atURL(Bundle.module.bundleURL)
+            )
+        }
+    }
 }

@@ -1,0 +1,58 @@
+{
+  "sourceLanguage" : "vi",
+  "strings" : {
+    "%@ đồng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dong"
+          }
+        }
+      }
+    },
+    "%@: đã chi %@ trên hạn mức %@, đạt %lld phần trăm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: spent %2$@ of %3$@ budget, %4$lld percent"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: đã chi %2$@ trên hạn mức %3$@, đạt %4$lld phần trăm"
+          }
+        }
+      }
+    },
+    "Âm %@ đồng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minus %@ dong"
+          }
+        }
+      }
+    },
+    "Button glass" : {
+      "shouldTranslate" : false
+    },
+    "Button glass Prominent" : {
+      "shouldTranslate" : false
+    },
+    "trên %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %@"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.3"
+}

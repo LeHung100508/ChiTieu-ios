@@ -45,15 +45,13 @@ public struct BudgetProgressCard: View {
         Self.determineProgressColor(ratio: ratio)
     }
 
-    /// Chuỗi định dạng hạn mức tiền tệ VND.
-    private var formattedBudget: String {
-        budgetAmount.formattedVND(locale: locale)
-    }
-
-    /// Mô tả mạch lạc cho VoiceOver.
-    private var accessibilityDescription: String {
-        let spentText = spentAmount.formattedVND(locale: locale)
-        return "\(title): đã chi \(spentText) trên hạn mức \(formattedBudget), đạt \(percentage) phần trăm"
+    private var accessibilityDescription: LocalizedStringResource {
+        Self.accessibilityDescription(
+            title: title,
+            spentAmount: spentAmount,
+            budgetAmount: budgetAmount,
+            locale: locale
+        )
     }
 
     public var body: some View {
@@ -80,7 +78,7 @@ public struct BudgetProgressCard: View {
                     .font(AppTypography.bodyEmphasized)
                     .foregroundStyle(AppColor.textPrimary)
                 Spacer()
-                Text("\(percentage)%")
+                Text(percentage.formatted(.percent.locale(locale)))
                     .font(AppTypography.bodyEmphasized)
                     .foregroundStyle(progressColor)
             }
@@ -92,7 +90,7 @@ public struct BudgetProgressCard: View {
             HStack {
                 AmountText(spentAmount, style: .row)
                 Spacer()
-                Text("trên \(formattedBudget)")
+                Text(Self.limitLabel(for: budgetAmount, locale: locale))
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColor.textSecondary)
             }
@@ -147,6 +145,27 @@ public struct BudgetProgressCard: View {
     .preferredColorScheme(.dark)
 }
 
+#Preview("Tiếng Việt") {
+    VStack(spacing: AppSpacing.medium) {
+        BudgetProgressCard(title: "Ăn uống", iconName: "fork.knife", spentAmount: 1_500_000, budgetAmount: 4_000_000)
+        BudgetProgressCard(title: "Mua sắm", iconName: "cart.fill", spentAmount: 3_400_000, budgetAmount: 4_000_000)
+    }
+    .padding()
+    .background(AppColor.backgroundGrouped)
+    .environment(\.locale, Locale(identifier: "vi"))
+}
+
+#Preview("Tiếng Anh") {
+    VStack(spacing: AppSpacing.medium) {
+        // ... các BudgetProgressCard mẫu (ví dụ "Food", "Shopping")
+        BudgetProgressCard(title: "Food", iconName: "fork.knife", spentAmount: 1_500_000, budgetAmount: 4_000_000)
+        BudgetProgressCard(title: "Shopping", iconName: "cart.fill", spentAmount: 3_400_000, budgetAmount: 4_000_000)
+    }
+    .padding()
+    .background(AppColor.backgroundGrouped)
+    .environment(\.locale, Locale(identifier: "en"))
+}
+
 extension BudgetProgressCard {
     static func calculateRatio(spent: Int64, budget: Int64) -> Double {
         guard budget > 0 else { return 0 }
@@ -165,5 +184,36 @@ extension BudgetProgressCard {
         } else {
             return AppColor.brandPrimary
         }
+    }
+
+    static func limitLabel(
+        for budgetAmount: Int64,
+        locale: Locale
+    ) -> LocalizedStringResource {
+        let formattedBudget = budgetAmount.formattedVND(locale: locale)
+        return LocalizedStringResource(
+            "trên \(formattedBudget)",
+            locale: locale,
+            bundle: .atURL(Bundle.module.bundleURL)
+        )
+
+    }
+
+    static func accessibilityDescription(
+        title: String,
+        spentAmount: Int64,
+        budgetAmount: Int64,
+        locale: Locale
+    ) -> LocalizedStringResource {
+        let spentText = spentAmount.formattedVND(locale: locale)
+        let formattedBudget = budgetAmount.formattedVND(locale: locale)
+        let ratio = Self.calculateRatio(spent: spentAmount, budget: budgetAmount)
+        let percentage = Self.calculatePercentage(ratio: ratio)
+
+        return LocalizedStringResource(
+            "\(title): đã chi \(spentText) trên hạn mức \(formattedBudget), đạt \(percentage) phần trăm",
+            locale: locale,
+            bundle: .atURL(Bundle.module.bundleURL)
+        )
     }
 }
