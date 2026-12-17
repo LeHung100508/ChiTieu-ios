@@ -59,7 +59,11 @@ let package = Package(
         .target(name: "Parser", dependencies: ["Model"]),
         .testTarget(name: "ParserTests", dependencies: ["Parser"]),
 
-        .target(name: "Data", dependencies: ["Model"]),
+        .target(
+            name: "Data",
+            dependencies: ["Model"],
+            resources: [.process("Resources")]
+        ),
         .testTarget(name: "DataTests", dependencies: ["Data"]),
 
         .target(
