@@ -5,11 +5,12 @@
 //  Created by Le Hung on 16/12/26.
 //
 
-import Data
 import Foundation
 import Model
 import SwiftData
 import Testing
+
+@testable import Data
 
 @Suite("DataLifecycle")
 struct DataLifecycleTests {

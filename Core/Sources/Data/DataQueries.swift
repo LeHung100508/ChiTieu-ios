@@ -14,9 +14,9 @@ private let logger = Logger(subsystem: AppIdentifiers.bundleIdentifier, category
 private typealias DomainCategory = Model.Category
 
 /// Tập các truy vấn đọc SwiftData trả về struct domain (không đưa `@Model` ra ngoài `Core/Data`).
-public enum DataQueries {
+enum DataQueries {
     /// Lấy danh sách ví kèm số dư, sắp xếp ổn định theo thứ tự tạo (`createdAt`).
-    public static func fetchWalletsWithBalance(
+    static func fetchWalletsWithBalance(
         includeArchived: Bool = false,
         in context: ModelContext
     ) throws -> [WalletWithBalance] {
@@ -84,7 +84,7 @@ public enum DataQueries {
     }
 
     /// Lấy cây danh mục 2 cấp (gốc + danh sách con), giữ thứ tự theo `sortOrder` rồi `name`.
-    public static func fetchCategoryTree(
+    static func fetchCategoryTree(
         type: CategoryType? = nil,
         includeHidden: Bool = false,
         in context: ModelContext
@@ -136,7 +136,7 @@ public enum DataQueries {
     }
 
     /// Lấy danh sách giao dịch chưa xóa mềm trong khoảng thời gian nửa mở `[startDate, endDate)`.
-    public static func fetchTransactions(
+    static func fetchTransactions(
         from startDate: Date,
         to endDate: Date,
         in context: ModelContext
@@ -168,7 +168,7 @@ public enum DataQueries {
     }
     /// Tính tổng tiền theo danh mục trong khoảng nửa mở `[startDate, endDate)`,
     /// cộng dồn tổng của danh mục con lên danh mục cha (khớp quy tắc S1-03 Android).
-    public static func fetchCategoryTotals(
+    static func fetchCategoryTotals(
         type: TransactionType = .expense,
         from startDate: Date,
         to endDate: Date,

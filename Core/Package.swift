@@ -21,7 +21,7 @@
 //        * Phụ thuộc vào `Model`.
 //        * Chứa màu sắc thương hiệu (#1B6B4A), typography, reusable components.
 //    - CoreTesting:
-//        * Phụ thuộc vào `Model`.
+//        * Phụ thuộc vào `Model` và `Data` (chỉ protocol và kiểu công khai, không động vào `@Model`).
 //        * Cung cấp fakes, mocks, test fixtures.
 //        * CHỈ dùng cho các test target, KHÔNG link vào App target production.
 //
@@ -74,7 +74,7 @@ let package = Package(
         ),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
 
-        .target(name: "CoreTesting", dependencies: ["Model"]),
+        .target(name: "CoreTesting", dependencies: ["Model", "Data"]),
         .testTarget(name: "CoreTestingTests", dependencies: ["CoreTesting"]),
     ]
 )

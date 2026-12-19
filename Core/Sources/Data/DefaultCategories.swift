@@ -31,7 +31,7 @@ public struct DefaultCategorySeed: Sendable, Hashable {
     }
 
     /// Tạo thực thể SwiftData mới với `name` rỗng để tên hiển thị luôn lấy từ String Catalog theo `seedKey`.
-    public func makeEntity() -> CategoryEntity {
+    func makeEntity() -> CategoryEntity {
         CategoryEntity(
             name: "",
             typeRawValue: type.rawValue,
