@@ -112,11 +112,12 @@ public struct FakeTransactionRepository: TransactionRepository {
 }
 
 extension AppRepositories {
-    /// Tạo nhanh trọn bộ 3 Fake Repository dùng chung một `FakeRepositoryStore` cho unit test và `#Preview`.
+    /// Tạo nhanh trọn bộ Fake Repository + `DefaultWalletManager` dùng chung bộ nhớ cho unit test và `#Preview`.
     public static func makeFake(
         wallets: [Wallet] = [],
         categories: [Model.Category] = [],
-        transactions: [Transaction] = []
+        transactions: [Transaction] = [],
+        preferences: UserPreferences = .default
     ) -> AppRepositories {
         let store = FakeRepositoryStore(
             wallets: wallets,
@@ -126,7 +127,8 @@ extension AppRepositories {
         return AppRepositories(
             wallets: FakeWalletRepository(store: store),
             categories: FakeCategoryRepository(store: store),
-            transactions: FakeTransactionRepository(store: store)
+            transactions: FakeTransactionRepository(store: store),
+            preferences: FakeUserPreferencesRepository(initial: preferences)
         )
     }
 }
