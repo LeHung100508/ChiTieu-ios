@@ -17,22 +17,39 @@ public struct AppRepositories: Sendable {
     public let wallets: any WalletRepository
     public let categories: any CategoryRepository
     public let transactions: any TransactionRepository
+    public let preferences: any UserPreferencesRepository
+    public let defaultWalletManager: DefaultWalletManager
 
     public init(
         wallets: any WalletRepository,
         categories: any CategoryRepository,
-        transactions: any TransactionRepository
+        transactions: any TransactionRepository,
+        preferences: any UserPreferencesRepository
     ) {
         self.wallets = wallets
         self.categories = categories
         self.transactions = transactions
+        self.preferences = preferences
+        self.defaultWalletManager = DefaultWalletManager(
+            walletRepository: wallets,
+            preferencesRepository: preferences
+        )
     }
 
-    /// Khởi tạo trọn bộ 3 repository dùng chung một `ModelContainer`.
-    public init(modelContainer: ModelContainer) {
-        self.wallets = SwiftDataWalletRepository(modelContainer: modelContainer)
+    /// Khởi tạo trọn bộ repository dùng chung một `ModelContainer` và kho cấu hình App Group.
+    public init(
+        modelContainer: ModelContainer,
+        preferences: any UserPreferencesRepository = UserDefaultsPreferencesRepository()
+    ) {
+        let wallets = SwiftDataWalletRepository(modelContainer: modelContainer)
+        self.wallets = wallets
         self.categories = SwiftDataCategoryRepository(modelContainer: modelContainer)
         self.transactions = SwiftDataTransactionRepository(modelContainer: modelContainer)
+        self.preferences = preferences
+        self.defaultWalletManager = DefaultWalletManager(
+            walletRepository: wallets,
+            preferencesRepository: preferences
+        )
     }
 }
 
