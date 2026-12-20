@@ -97,7 +97,15 @@ let package = Package(
             ],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
-        .testTarget(name: "SettingsTests", dependencies: ["Settings"]),
+        .testTarget(
+            name: "SettingsTests",
+            dependencies: [
+                "Settings",
+                .product(name: "Model", package: "Core"),
+                .product(name: "Data", package: "Core"),
+                .product(name: "CoreTesting", package: "Core"),
+            ]
+        ),
 
         // Onboarding
         .target(

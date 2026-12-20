@@ -8,13 +8,13 @@
 import Foundation
 import Model
 
-public enum DataMappingError: Error, Equatable, Sendable {
+enum DataMappingError: Error, Equatable, Sendable {
     case invalidEnumRawValue(type: String, rawValue: String)
     case missingRequiredRelationship(String)
 }
 
 extension WalletEntity {
-    public convenience init(from domain: Wallet, createdAt: Date = Date()) {
+    convenience init(from domain: Wallet, createdAt: Date = Date()) {
         self.init(
             id: domain.id,
             name: domain.name,
@@ -27,7 +27,7 @@ extension WalletEntity {
         )
     }
 
-    public func toDomain() throws -> Wallet {
+    func toDomain() throws -> Wallet {
         try Wallet(
             id: id,
             name: name,
@@ -40,7 +40,7 @@ extension WalletEntity {
 }
 
 extension CategoryEntity {
-    public convenience init(from domain: Model.Category, parent: CategoryEntity? = nil) {
+    convenience init(from domain: Model.Category, parent: CategoryEntity? = nil) {
         self.init(
             id: domain.id,
             name: domain.name,
@@ -53,7 +53,7 @@ extension CategoryEntity {
             parent: parent)
     }
 
-    public func toDomain() throws -> Model.Category {
+    func toDomain() throws -> Model.Category {
         guard let cateType = CategoryType(rawValue: typeRawValue) else {
             throw DataMappingError.invalidEnumRawValue(
                 type: String(describing: CategoryType.self), rawValue: typeRawValue)
@@ -74,7 +74,7 @@ extension CategoryEntity {
 }
 
 extension TransactionEntity {
-    public convenience init(
+    convenience init(
         from domain: Transaction,
         wallet: WalletEntity,
         toWallet: WalletEntity? = nil,
@@ -98,7 +98,7 @@ extension TransactionEntity {
         )
     }
 
-    public func toDomain() throws -> Transaction {
+    func toDomain() throws -> Transaction {
         guard let transactionType = TransactionType(rawValue: typeRawValue) else {
             throw DataMappingError.invalidEnumRawValue(
                 type: String(describing: TransactionType.self),
@@ -133,7 +133,7 @@ extension TransactionEntity {
 }
 
 extension BudgetEntity {
-    public convenience init(from domain: Budget, category: CategoryEntity? = nil) {
+    convenience init(from domain: Budget, category: CategoryEntity? = nil) {
         self.init(
             id: domain.id,
             amount: domain.amount.amount,
@@ -142,7 +142,7 @@ extension BudgetEntity {
         )
     }
 
-    public func toDomain() throws -> Budget {
+    func toDomain() throws -> Budget {
         guard let period = BudgetPeriod(rawValue: periodRawValue) else {
             throw DataMappingError.invalidEnumRawValue(
                 type: String(describing: BudgetPeriod.self),
@@ -160,7 +160,7 @@ extension BudgetEntity {
 }
 
 extension KeywordRuleEntity {
-    public convenience init(
+    convenience init(
         from domain: KeywordRule,
         category: CategoryEntity,
         wallet: WalletEntity? = nil
@@ -174,7 +174,7 @@ extension KeywordRuleEntity {
         )
     }
 
-    public func toDomain() throws -> KeywordRule {
+    func toDomain() throws -> KeywordRule {
         guard let categoryId = category?.id else {
             throw DataMappingError.missingRequiredRelationship("category")
         }

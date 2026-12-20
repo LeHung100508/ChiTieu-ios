@@ -8,9 +8,9 @@
 import Foundation
 import SwiftData
 
-public enum SchemaV1: VersionedSchema {
-    public static let versionIdentifier = Schema.Version(1, 0, 0)
-    public static var models: [any PersistentModel.Type] {
+enum SchemaV1: VersionedSchema {
+    static let versionIdentifier = Schema.Version(1, 0, 0)
+    static var models: [any PersistentModel.Type] {
         [
             WalletEntity.self,
             CategoryEntity.self,
@@ -20,24 +20,24 @@ public enum SchemaV1: VersionedSchema {
         ]
     }
 
-    @Model public final class WalletEntity {
+    @Model final class WalletEntity {
         #Index<WalletEntity>([\.id], [\.createdAt])
-        public var id: UUID = UUID()
-        public var name: String = ""
-        public var initialBalance: Int64 = 0
-        public var icon: String = ""
-        public var color: String = ""
-        public var aliases: [String] = []
-        public var isArchived: Bool = false
-        public var createdAt: Date = Date()
+        var id: UUID = UUID()
+        var name: String = ""
+        var initialBalance: Int64 = 0
+        var icon: String = ""
+        var color: String = ""
+        var aliases: [String] = []
+        var isArchived: Bool = false
+        var createdAt: Date = Date()
         @Relationship(deleteRule: .nullify, inverse: \TransactionEntity.wallet)
-        public var outgoingTransactions: [TransactionEntity]?
+        var outgoingTransactions: [TransactionEntity]?
         @Relationship(deleteRule: .nullify, inverse: \TransactionEntity.toWallet)
-        public var incomingTransactions: [TransactionEntity]?
+        var incomingTransactions: [TransactionEntity]?
         @Relationship(deleteRule: .nullify, inverse: \KeywordRuleEntity.wallet)
-        public var keywordRules: [KeywordRuleEntity]?
+        var keywordRules: [KeywordRuleEntity]?
 
-        public init(
+        init(
             id: UUID = UUID(),
             name: String,
             initialBalance: Int64 = 0,
@@ -58,27 +58,27 @@ public enum SchemaV1: VersionedSchema {
         }
     }
 
-    @Model public final class CategoryEntity {
+    @Model final class CategoryEntity {
         #Index<CategoryEntity>([\.id], [\.seedKey])
-        public var id: UUID = UUID()
-        public var name: String = ""
-        public var typeRawValue: String = "EXPENSE"
-        public var icon: String = ""
-        public var color: String = ""
-        public var isHidden: Bool = false
-        public var sortOrder: Int = 0
-        public var seedKey: String?
-        public var parent: CategoryEntity?
+        var id: UUID = UUID()
+        var name: String = ""
+        var typeRawValue: String = "EXPENSE"
+        var icon: String = ""
+        var color: String = ""
+        var isHidden: Bool = false
+        var sortOrder: Int = 0
+        var seedKey: String?
+        var parent: CategoryEntity?
         @Relationship(deleteRule: .nullify, inverse: \CategoryEntity.parent)
-        public var children: [CategoryEntity]?
+        var children: [CategoryEntity]?
         @Relationship(deleteRule: .nullify, inverse: \TransactionEntity.category)
-        public var transactions: [TransactionEntity]?
+        var transactions: [TransactionEntity]?
         @Relationship(deleteRule: .cascade, inverse: \BudgetEntity.category)
-        public var budgets: [BudgetEntity]?
+        var budgets: [BudgetEntity]?
         @Relationship(deleteRule: .cascade, inverse: \KeywordRuleEntity.category)
-        public var keywordRules: [KeywordRuleEntity]?
+        var keywordRules: [KeywordRuleEntity]?
 
-        public init(
+        init(
             id: UUID = UUID(), name: String = "", typeRawValue: String = "EXPENSE", icon: String, color: String,
             isHidden: Bool = false, sortOrder: Int = 0,
             seedKey: String? = nil, parent: CategoryEntity? = nil, children: [CategoryEntity]? = nil
@@ -96,23 +96,23 @@ public enum SchemaV1: VersionedSchema {
         }
     }
 
-    @Model public final class TransactionEntity {
+    @Model final class TransactionEntity {
         #Index<TransactionEntity>([\.id], [\.occurredAt], [\.deletedAt])
-        public var id: UUID = UUID()
-        public var typeRawValue: String = "EXPENSE"
-        public var amount: Int64 = 0
-        public var occurredAt: Date = Date()
-        public var note: String = ""
-        public var rawInput: String?
-        public var sourceRawValue: String = "MANUAL"
-        public var createdAt: Date = Date()
-        public var updatedAt: Date = Date()
-        public var deletedAt: Date?
-        public var wallet: WalletEntity?
-        public var toWallet: WalletEntity?
-        public var category: CategoryEntity?
+        var id: UUID = UUID()
+        var typeRawValue: String = "EXPENSE"
+        var amount: Int64 = 0
+        var occurredAt: Date = Date()
+        var note: String = ""
+        var rawInput: String?
+        var sourceRawValue: String = "MANUAL"
+        var createdAt: Date = Date()
+        var updatedAt: Date = Date()
+        var deletedAt: Date?
+        var wallet: WalletEntity?
+        var toWallet: WalletEntity?
+        var category: CategoryEntity?
 
-        public init(
+        init(
             id: UUID = UUID(),
             typeRawValue: String = "EXPENSE",
             amount: Int64 = 0,
@@ -143,14 +143,14 @@ public enum SchemaV1: VersionedSchema {
         }
     }
 
-    @Model public final class BudgetEntity {
+    @Model final class BudgetEntity {
         #Index<BudgetEntity>([\.id])
-        public var id: UUID = UUID()
-        public var amount: Int64 = 0
-        public var periodRawValue: String = "MONTHLY"
-        public var category: CategoryEntity?
+        var id: UUID = UUID()
+        var amount: Int64 = 0
+        var periodRawValue: String = "MONTHLY"
+        var category: CategoryEntity?
 
-        public init(
+        init(
             id: UUID = UUID(),
             amount: Int64 = 0,
             periodRawValue: String = "MONTHLY",
@@ -163,15 +163,15 @@ public enum SchemaV1: VersionedSchema {
         }
     }
 
-    @Model public final class KeywordRuleEntity {
+    @Model final class KeywordRuleEntity {
         #Index<KeywordRuleEntity>([\.id], [\.keyword])
-        public var id: UUID = UUID()
-        public var keyword: String = ""
-        public var hitCount: Int = 1
-        public var category: CategoryEntity?
-        public var wallet: WalletEntity?
+        var id: UUID = UUID()
+        var keyword: String = ""
+        var hitCount: Int = 1
+        var category: CategoryEntity?
+        var wallet: WalletEntity?
 
-        public init(
+        init(
             id: UUID = UUID(),
             keyword: String = "",
             hitCount: Int = 1,
@@ -187,8 +187,8 @@ public enum SchemaV1: VersionedSchema {
     }
 }
 
-public typealias WalletEntity = SchemaV1.WalletEntity
-public typealias CategoryEntity = SchemaV1.CategoryEntity
-public typealias TransactionEntity = SchemaV1.TransactionEntity
-public typealias BudgetEntity = SchemaV1.BudgetEntity
-public typealias KeywordRuleEntity = SchemaV1.KeywordRuleEntity
+typealias WalletEntity = SchemaV1.WalletEntity
+typealias CategoryEntity = SchemaV1.CategoryEntity
+typealias TransactionEntity = SchemaV1.TransactionEntity
+typealias BudgetEntity = SchemaV1.BudgetEntity
+typealias KeywordRuleEntity = SchemaV1.KeywordRuleEntity

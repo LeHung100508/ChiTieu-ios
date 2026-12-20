@@ -1,8 +1,9 @@
-import Data
 import Foundation
 import Model
 import SwiftData
 import Testing
+
+@testable import Data
 
 @Suite("Migration")
 struct MigrationTests {

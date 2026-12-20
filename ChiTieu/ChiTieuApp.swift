@@ -18,6 +18,7 @@ private let logger = Logger(subsystem: AppIdentifiers.bundleIdentifier, category
 struct ChiTieuApp: App {
     private let parserConfiguration: ParserConfiguration?
     private let modelContainer: ModelContainer
+    private let repositories: AppRepositories
 
     init() {
         self.parserConfiguration = Self.loadParserConfiguration()
@@ -25,6 +26,7 @@ struct ChiTieuApp: App {
             let container = try PersistenceContainer.makeSharedContainer()
             self.modelContainer = container
             Self.seedDefaultCategoriesIfNeeded(in: container)
+            self.repositories = AppRepositories(modelContainer: container)
         } catch {
             logger.fault("Không thể khởi tạo ModelContainer: \(error.localizedDescription, privacy: .public)")
             fatalError("Không thể khởi tạo ModelContainer: \(error)")
@@ -34,7 +36,8 @@ struct ChiTieuApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(parserConfiguration: parserConfiguration)
-        }.modelContainer(modelContainer)
+                .environment(\.repositories, repositories)
+        }
     }
 
     private static func seedDefaultCategoriesIfNeeded(in container: ModelContainer) {
